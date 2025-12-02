@@ -1,26 +1,12 @@
-use std::fs::File;
-use std::io::Read;
-use std::path::Path;
+use std::fs::read_to_string;
 
 fn main() {
-    let input_path = Path::new("input.txt");
-    let display = input_path.display();
-
-    let mut file = match File::open(input_path) {
-        Ok(file) => file,
-        Err(error) => panic!("Failed to open {}: {}",display, error),
-    };
-    
-    let mut file_contents = String::new();
-    match file.read_to_string(&mut file_contents) {
-        Err(error) => panic!("Failed to read {}: {}", display, error),
-        Ok(_) => {}
-    };
+    let contents = read_to_string("input.txt").unwrap();
 
     let mut dial_position:i32 = 50;
     let mut password:i32 = 0;
-    let actions: Vec<&str> = file_contents.split("\n").collect();
-    for action in actions {
+
+    for action in contents.lines() {
         if action.is_empty() {
             continue;
         }
@@ -35,14 +21,10 @@ fn update_dial_position(dial_position: &mut i32, action: &str, password: &mut i3
     let distance = action[1..].parse::<i32>().unwrap();
 
     for _ in 0..distance {
-        if direction == 'L' && *dial_position > 0 {
-            *dial_position -= 1;
-        } else if direction == 'R' && *dial_position < 99 {
-            *dial_position += 1;
-        } else if *dial_position == 0 {
-            *dial_position = 99;
-        } else if *dial_position == 99 {
-            *dial_position = 0;
+        match direction {
+            'L' => *dial_position = if *dial_position == 0 {99} else {*dial_position - 1},
+            'R' => *dial_position = if *dial_position == 99 {0} else {*dial_position + 1},
+            _ => panic!("Invalid direction: {}", direction),
         }
 
         if *dial_position == 0 {
