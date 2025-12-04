@@ -21,6 +21,7 @@ fn update_dial_position(dial_position: &mut i32, action: &str, password: &mut i3
     let distance = action[1..].parse::<i32>().unwrap();
 
     for _ in 0..distance {
+        println!("Dial position: {}", *dial_position);
         match direction {
             'L' => *dial_position = if *dial_position == 0 {99} else {*dial_position - 1},
             'R' => *dial_position = if *dial_position == 99 {0} else {*dial_position + 1},
